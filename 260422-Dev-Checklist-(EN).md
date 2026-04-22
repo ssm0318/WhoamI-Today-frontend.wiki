@@ -38,6 +38,12 @@ Organized by feature area with end-to-end verification steps.
 
 ### Sign-up Flow
 - [ ] Email verification works end-to-end
+- [ ] Email duplicate check (`POST /api/user/signup/email/`)
+- [ ] Username duplicate check (`POST /api/user/signup/username/`)
+- [ ] Password validation (`POST /api/user/signup/password/`)
+- [ ] Birthday input accepted
+- [ ] Inviter birthday input accepted (invite flow)
+- [ ] After signup, new user row has `current_ver` and `user_group` set correctly per the cohort they were assigned
 - [ ] ⚠️ Password validation currently requires number + upper + lower + symbol (I26) — align with product spec (user reported too strict, min 4 chars requested)
 - [ ] ⚠️ After sign-up → profile edit page → widget installation guide (I27 — currently routes to `/friends` or `/feed`, no widget guide exists)
 - [ ] "Done" button enabled immediately (product ask)
@@ -78,6 +84,9 @@ Organized by feature area with end-to-end verification steps.
 ## 3. Friend Requests & Connections
 
 - [ ] Send friend request → appears in recipient's list
+- [ ] Friend request payload carries `requester_choice` (friend / close_friend)
+- [ ] Friend request type UI shows a friend/close_friend selector (`FRIEND_REQUEST_TYPE` flag, Ver.W)
+- [ ] Block-recommendation endpoint (`POST /api/user/block-recommendation/`) removes that user from recommendation feed
 - [ ] ⚠️ Duplicate friend request returns 4xx, NOT 500 (I2)
 - [ ] ⚠️ Canceling a request that no longer exists returns 404, NOT 500 (I3)
 - [ ] ⚠️ `isDefault=true` friend request path works (C14 — currently 404)
@@ -95,10 +104,11 @@ Organized by feature area with end-to-end verification steps.
 
 ### List & Mark-read
 - [ ] `/notifications/` returns only caller's notifications
-- [ ] Items older than `ver_changed_at` hidden
+- [ ] Items older than `ver_changed_at` hidden (post-version-swap filter)
 - [ ] ⚠️ PATCH `/notifications/read/` with arbitrary `ids` from another user is blocked (C1 — currently marks them read)
 - [ ] `/notifications/mark-all-read/` only affects caller
 - [ ] ⚠️ Legacy row with `message_en=NULL` does NOT crash the list (C18)
+- [ ] FCM push delivery: tap-through lands on correct in-app route for every notification type
 
 ### Grouping & Counts
 - [ ] ⚠️ "X sent you N messages!" counter stays correct at 10, 15, 20 (C16 — currently collapses after 9)
@@ -156,6 +166,14 @@ Organized by feature area with end-to-end verification steps.
 - [ ] Notification text: Korean and English variants match
 - [ ] ⚠️ Notification `redirect_url` deep-links to `/update?editor=<type>` (I15 — currently static `/check-in/`)
 
+### Check-in Subscription (Ver.W)
+- [ ] Accepting a close-friend request auto-subscribes both sides as check-in subscribers
+- [ ] `POST /api/user/friends/check-in-subscribe/` toggles subscription
+- [ ] Subscriber receives a push + in-app notification when the subject updates any check-in component
+- [ ] 5-minute batched notifications: if the subject updates 3 times in 5 min, subscribers get one aggregated notification (not 3)
+- [ ] Unsubscribing stops delivery within one cron tick
+- [ ] Ver.Q user: subscribe endpoint returns 403 (✅ check_in/views.py:40-47 enforces this)
+
 ---
 
 ## 6. Chat System — 1-on-1
@@ -197,6 +215,13 @@ Organized by feature area with end-to-end verification steps.
 - [ ] Long-press → emoji picker
 - [ ] ⚠️ Reaction picker does NOT clip against keyboard / input bar / header (I54)
 - [ ] Reaction badge shown below message
+
+### Content Share into Chat
+- [ ] From a note detail: "share to chat" opens a chat-picker sheet
+- [ ] From a response detail: same flow
+- [ ] From a question detail: same flow
+- [ ] Receiving side: the shared content renders as an embedded preview card in the chat, tap → opens the detail page
+- [ ] Shared content respects audience: if the receiver isn't an audience for that content, the embed shows a placeholder (not the data)
 
 ---
 
@@ -393,18 +418,123 @@ Organized by feature area with end-to-end verification steps.
 
 ## 15. Version Branching (W vs Q)
 
-- [ ] `CHAT_TAB` false for Ver.Q → tab hidden
+### Feature flag matrix
+- [ ] Flag matrix in `featureFlag.ts` matches the product spec for Ver.W and Ver.Q
+- [ ] ⚠️ Ver.Q `CHECK_IN`, `PERSONA`, `QUESTION_RESPONSE_FEATURE`, `POST_VISIBILITY_DEFAULT_CLOSE_FRIEND` are currently FALSE but spec says TRUE (C31)
+- [ ] `FRIEND_LIST` vs `FRIEND_FEED` — confirm which is intended for Ver.Q's "modified profile-list feed"
+
+### Route-level guards
+- [ ] `CHAT_TAB` false for Ver.Q → tab hidden in TabBar
 - [ ] ⚠️ Chat routes (`/chats/*`, `/users/:id/chat`) 403/redirect for Ver.Q (C19 — currently accessible)
 - [ ] ⚠️ `/discover`, `/update`, `/questions`, `/check-in/edit`, `/settings/daily-noti-setting` 403/redirect for Ver.Q (C19)
-- [ ] `FRIEND_LIST` / `FRIEND_FEED` flags gate tab content
-- [ ] Backend `views_q.QCurrentUserDetail` excludes W-specific fields
-- [ ] Check-in subscribe endpoint returns 403 for `version_q` users
-- [ ] Friend request across different versions rejected
-- [ ] Wrap route elements in a `<FeatureFlagGuard>` or use `useRedirectGuard` (currently unused)
+- [ ] Direct URL attempt by Ver.Q → redirected (needs `<FeatureFlagGuard>` or `useRedirectGuard`, currently unused)
+- [ ] Tapping a push-notification deep link on Ver.Q into a Ver.W-only page → gracefully redirected
+
+### Backend enforcement
+- [ ] ⚠️ Each Ver.W-only backend view enforces `current_ver == 'version_w'` — **currently only `check_in/views.py:40-47` does** (C33)
+- [ ] Check-in subscribe endpoint returns 403 for Ver.Q users ✅
+- [ ] Friend request across different versions rejected (`account/serializers.py:687-690`) ✅
+- [ ] Ver.W-only endpoints confirmed to 403 for Ver.Q on direct curl: `/api/discover/`, `/api/playlist/feed/`, `/api/check_in/poke/`, etc.
+
+### API endpoint selection
+- [ ] ⚠️ Frontend axios picks `/api/q/…` for Ver.Q users (C32 — currently always uses `/api/`)
+- [ ] For Ver.Q, `note.reactions` field is absent in responses (from `/api/q/notes/` shape)
+- [ ] For Ver.Q, `note.share_type` field is absent (from `/api/q/notes/` shape)
+- [ ] TS types have Ver.Q variants OR the shared type properly marks W-only fields optional
+
+### Ver.W positive checks (must work on Ver.W)
+- [ ] Shared Playlist feed (`GET /api/playlist/feed/`) renders friends' shared tracks
+- [ ] 4 tabs visible: Friends / Update / Share / Discover
+- [ ] Ping sender UI in friend cards
+- [ ] Poke/Ping 5-per-day limit
+- [ ] Check-in edit via `/update` (per-component visibility, 12h archive)
+- [ ] Discover feed 4 categories: `mutual_friends`, `mutual_traits`, `anonymous`, `random`
+- [ ] Discover music cards visible
+- [ ] Mission Prompt Card + Profile Suggestion Card surfaces in Discover
+- [ ] Emoji reactions on notes/responses (not just likes)
+- [ ] `like_reaction_user_sample` (integrated likes+reactions sample) visible
+- [ ] Profile chips: 7 categories (music_entertainment, hobbies_activities, on_my_mind, as_a_friend, online_persona, favorite_platform, least_favorite_platform)
+- [ ] Custom chip limits: max 5 per category, 25-char max length
+- [ ] Chip search (`GET /api/user/interests/search/`)
+- [ ] Chip recommendations (`GET /api/user/recommendations/interests/`)
+- [ ] Other-user profile shows `mutual_interests` and `mutual_personas`
+- [ ] Post default visibility = `close_friends` when creating a new post
+- [ ] Widget: check-in data synced to native widget
+- [ ] Widget: Spotify credentials synced
+- [ ] Widget: shared playlist tracks synced
+- [ ] Widget: manual refresh works (Slack report — "only one widget, black" needs reproduction)
+- [ ] Share Tab (`/share`): TMI of the Day image-required validation
+- [ ] Share Tab: `share_type` selector offers `regular`, `tmi_of_the_day`, `photo_of_the_day`
+
+### Ver.Q positive checks (should work per spec, but currently disabled — see C31)
+- [ ] Feed tab (single-tab nav: only Feed) visible
+- [ ] Notes create/read works (minus reactions / share_type)
+- [ ] Q&A response create/read works
+- [ ] Check-in works (per spec — currently blocked by `CHECK_IN=false`)
+- [ ] Persona field editable and visible on profile
+- [ ] Profile & check-in visibility options identical to Ver.W
+- [ ] `/api/q/notes/` is what frontend actually calls for Ver.Q users
+
+### Ver.Q negative checks (should NOT be visible / accessible)
+- [ ] Shared Playlist tab hidden; direct URL blocked
+- [ ] Poke/Ping UI hidden; `POST /api/check_in/poke/` returns 403
+- [ ] Share Tab hidden; `/share` route blocked
+- [ ] Widget integration endpoints return 403
+- [ ] Discover tab hidden; `/discover` blocked
+- [ ] Emoji reaction UI hidden (likes only)
+- [ ] Reaction count still surfaced (`REACTION_COUNT` true per spec)
 
 ---
 
-## 16. Infrastructure & Production
+## 16. Version Swap (`swap_versions` management command)
+
+⚠️ **C34: This command has not been audited. Verify before next run.**
+
+### Command execution
+- [ ] `python manage.py swap_versions` runs to completion without error
+- [ ] Dry-run / preview mode exists (or is added)
+- [ ] Superuser accounts are skipped (not swapped)
+- [ ] Inactive / soft-deleted users skipped
+
+### Per-user post-conditions
+- [ ] `current_ver` flipped to the target version
+- [ ] `ver_changed_at` set to `timezone.now()` (non-null after swap)
+- [ ] `user_group` updated if group semantics depend on version
+
+### Data integrity post-swap
+- [ ] Friend connections preserved
+- [ ] Close-friend status preserved (no reset to `friend`)
+- [ ] Existing notes/responses/check-ins remain accessible to owner
+- [ ] Existing chat rooms and messages preserved
+- [ ] FCM device tokens preserved
+
+### Client-side effects post-swap
+- [ ] Client receives updated `myProfile` on next `/me/` fetch (no stale flag cache)
+- [ ] Tab bar updates within one profile-refresh cycle (60s polling by default)
+- [ ] Feature-flag dependent UI (chat tab, discover, etc.) flips without a hard reload
+- [ ] Notifications pre-`ver_changed_at` no longer appear in the notifications list
+- [ ] Previously-open WebSocket connections are either closed or continue working as appropriate for the new version
+
+### Regression after swap
+- [ ] Swapping Ver.W → Ver.Q: no data loss, no crash
+- [ ] Swapping Ver.Q → Ver.W: no data loss, no crash
+- [ ] Double-swap (W → Q → W): user ends up with correct flags, `ver_changed_at` updated each time
+
+---
+
+## 17. Cross-Version & Edge Cases
+
+- [ ] Cross-version friend request blocked with a clear toast (`account/serializers.py:687-690` enforces; verify UI shows the error)
+- [ ] After friend-request accept: close-friend upgrade respects `update_past_posts` flag — past notes/responses become visible iff user opted in
+- [ ] Check-in component auto-archives after 12h → when user re-updates that component, visibility returns to the pre-archive value (not stuck at `only_me`)
+- [ ] Concurrent WS chat stability: open two tabs, send from both, receive on both — no duplicates, no dropped messages
+- [ ] Duplicate friend-request accept (tap twice rapidly) → idempotent (one Connection, one notification)
+- [ ] Un-friend then re-friend quickly → clean state (no orphan notifications, no resurrected chat room with stale members)
+- [ ] Network offline during a send → operation queued or clear error toast (no silent drop)
+
+---
+
+## 18. Infrastructure & Production
 
 ### Django Settings
 - [ ] ⚠️ Enable `CORS_ALLOW_CREDENTIALS`, `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE`, `SAMESITE=None` in production (C28)
@@ -474,7 +604,7 @@ Organized by feature area with end-to-end verification steps.
 
 ---
 
-## 17. Frontend Cross-Cutting
+## 19. Frontend Cross-Cutting
 
 ### Routing
 - [ ] Dead routes audited and removed or restored: `/research-intro`, `/my/chats`, `/my/friends/list`, `/users/:username/friends/list`, `/friends/edit`, `/friends/:username/new-posts`, `/check-in/edit`, `/users/:username/:responseId/likes`, `/notes/:noteId/likes`, `/responses/:noteId/likes`, `/comments/:commentId/likes`
