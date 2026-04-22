@@ -1,5 +1,3 @@
-# WhoAmI Today — QA Checklist
-
 Derived from full-stack code audit on **2026-04-22**.
 Organized by feature area with end-to-end verification steps.
 ⚠️ markers flag items where a bug is already known — see `CURRENT-ERRORS.md` (IDs in parentheses).
