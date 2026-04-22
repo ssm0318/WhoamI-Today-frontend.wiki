@@ -1,5 +1,3 @@
-# WhoAmI Today — 현재 오류 및 이슈 목록
-
 **2026-04-22** 전수 코드 감사 결과. 모든 Django 앱과 모든 프론트엔드 라우트를 체계적으로 검토했습니다.
 파일 경로는 각 프로젝트 루트(`WhoamI-Today-backend/` 또는 `WhoamI-Today-frontend/`) 기준 상대 경로입니다.
 
@@ -25,9 +23,9 @@
 |---|---|
 | 🟢 안전 | C5, C13, C17, C18, C21, C26, I25, I44, I46, I50, M3, M9, M16, M29, M1/M2 일부 — **~14개** |
 | 🟡 초안 후 검토 | C1, C2, C16, C23, C25, I2, I3, I11, I12, I13, I14, I15, I16, I17, I20, I24, I27, I29, I42, I43, I45, I47, I52, I54, M1, M2, M4, M5, M8, M10, M11, M12, M14, M17, M18, M19, M22, M25, M26, M32, M33, M34 — **~42개** |
-| 🔴 자율 수정 금지 | C3, C4, C6–C12, C14, C15, C19, C20, C22, C24, C27, C28, C29, C30, I1, I4, I5, I6, I7, I8, I9, I10, I18, I19, I21, I22, I23, I26, I28, I30, I31, I32, I33, I34, I35, I36, I37, I38, I39, I40, I41, I48, I49, I51, I53, I55, M6, M7, M13, M15, M20, M21, M23, M24, M27, M28, M30, M31 — **~63개** |
+| 🔴 자율 수정 금지 | C3, C4, C6–C12, C14, C15, C19, C20, C22, C24, C27, C28, C29, C30, **C31, C32, C33, C34**, I1, I4, I5, I6, I7, I8, I9, I10, I18, I19, I21, I22, I23, I26, I28, I30, I31, I32, I33, I34, I35, I36, I37, I38, I39, I40, I41, I48, I49, I51, I53, I55, M6, M7, M13, M15, M20, M21, M23, M24, M27, M28, M30, M31 — **~67개** |
 
-총 고유 항목: 약 119건.
+총 고유 항목: 약 123건 (critical 34개, 그중 4개는 버전 분기 관련 신규).
 
 ---
 
@@ -183,6 +181,30 @@
 - **파일:** `docker-compose.production.yml:10-11, 57, 77`
 - **Detection:** M — AWS 보안 그룹 상태에 의존.
 - **Fix Confidence:** 🔴 자율 수정 금지 — `expose:`로 전환 시 호스트 측 툴(백업, SSH psql)이 깨질 수 있음. 먼저 검증.
+
+### C31. Ver.Q feature flag가 스펙에서 ON이어야 하는데 OFF
+- **파일:** `WhoamI-Today-frontend/src/constants/featureFlag.ts`
+- **내용:** Ver.Q2 스펙(사용자 제공)상 `CHECK_IN`, `PERSONA`, `QUESTION_RESPONSE_FEATURE`, `POST_VISIBILITY_DEFAULT_CLOSE_FRIEND` 모두 Ver.Q에서 TRUE여야 하지만 코드는 FALSE. `FRIEND_LIST` vs `FRIEND_FEED`도 스펙의 "modified profile-list feed" 표현 기준 불명확. C19의 *반대*: C19는 "Ver.Q가 URL로 Ver.W 기능 접근", C31은 "Ver.Q가 원래 가져야 할 기능을 사용 못 함".
+- **Detection:** M — 제공된 스펙이 권위 있다는 전제; 코드 확인은 H.
+- **Fix Confidence:** 🔴 자율 수정 금지 — 최종 플래그 매트릭스는 프로덕트 결정. 또한 Ver.Q 백엔드가 실제로 해당 기능을 서빙하는지, 프론트엔드 데이터 shape이 일치하는지 확인 필요.
+
+### C32. 프론트엔드가 `/api/q/`를 전혀 호출 안 함 — Ver.Q가 Ver.W shape 데이터 수신
+- **파일:** `src/utils/apis/user.ts`, `note.ts`, `responses.ts` 등 모든 API 모듈.
+- **내용:** 백엔드는 `/api/q/user/`, `/api/q/notes/`, `/api/q/qna/`에 단순화된 shape(리액션 없음, `share_type` 없음) 제공. 프론트 axios는 항상 `/api/` 호출. 올바르게 게이트된 Ver.Q 사용자도 Ver.W 응답 shape 수신.
+- **Detection:** H — grep으로 프론트 `/api/q/` 미사용 확인.
+- **Fix Confidence:** 🔴 자율 수정 금지 — 크로스 커팅: `currentUser.current_ver`에 따라 엔드포인트 선택하는 axios/API 레이어 필요 + 버전별 TS 타입 변형. 대규모 리팩터.
+
+### C33. 백엔드가 엔드포인트에서 `current_ver` 강제하는 경우 거의 없음
+- **파일:** 거의 모든 `views.py`. 강제 사이트 2곳만 발견: `adoorback/check_in/views.py:40-47` (subscribe `version_w` 게이트), `adoorback/account/serializers.py:687-690` (크로스 버전 친구 요청 차단).
+- **내용:** Ver.Q 유저가 Ver.W 뷰에 도달(C19 통해) 또는 curl 호출 시 서버 버전 체크 없이 Ver.W 응답 수신. 권한은 UI 라우팅뿐 아니라 서버에서도 강제 필요.
+- **Detection:** H — 백엔드 `views*.py`에 `current_ver` / `version_w` / `version_q` grep 결과 거의 없음.
+- **Fix Confidence:** 🔴 자율 수정 금지 — 아키텍처: DRF permission class `IsVersion('version_w')` 추가 후 뷰별 적용. 잘못 구성 시 정당한 Ver.W 트래픽 차단 위험.
+
+### C34. `swap_versions` 관리 커맨드 미감사
+- **파일:** 추정 `WhoamI-Today-backend/adoorback/account/management/commands/swap_versions.py` (사용자 QA 리스트 언급; 이번 감사에서 읽지 않음).
+- **내용:** 이 커맨드는 라이브 유저의 `current_ver`를 변경하고 `ver_changed_at`를 설정. 다음 사항 미확인: (a) 모든 유저에 `ver_changed_at` 설정, (b) 스왑 후 알림 필터 올바른지, (c) 친구 관계 유지, (d) 게시물/체크인 유지, (e) superuser 제외, (f) 캐시된 feature 플래그가 클라이언트에서 업데이트. 위험도 높은 데이터 마이그레이션.
+- **Detection:** L — "미감사"로 플래그; 확정된 버그 아님. 영향 범위 때문에 다음 실행 전 검토 필요.
+- **Fix Confidence:** 🔴 자율 수정 금지 — 먼저 커맨드 자체 감사. 실행이 파괴적; 자율 시도 금지.
 
 ---
 
