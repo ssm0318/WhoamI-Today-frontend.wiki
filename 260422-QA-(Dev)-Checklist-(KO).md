@@ -1,5 +1,3 @@
-# WhoAmI Today — QA 체크리스트
-
 **2026-04-22** 전수 코드 감사 기반.
 기능 영역별 end-to-end 검증 단계로 구성.
 ⚠️ 표시는 이미 알려진 버그 — 자세한 내용은 `CURRENT-ERRORS-KO.md` (괄호 안 ID 참조).
@@ -38,6 +36,12 @@
 
 ### 회원가입 플로우
 - [ ] 이메일 인증이 end-to-end 동작
+- [ ] 이메일 중복 확인 (`POST /api/user/signup/email/`)
+- [ ] 유저네임 중복 확인 (`POST /api/user/signup/username/`)
+- [ ] 비밀번호 유효성 검증 (`POST /api/user/signup/password/`)
+- [ ] 생년월일 입력
+- [ ] 초대자 생년월일 입력
+- [ ] 가입 후 신규 유저 레코드의 `current_ver`/`user_group`이 할당된 코호트에 맞게 설정됨
 - [ ] ⚠️ 비밀번호 검증이 숫자+대문자+소문자+심볼 모두 요구 (I26) — 스펙과 정렬 (최소 4자 요청)
 - [ ] ⚠️ 가입 → 프로필 편집 → 위젯 설치 가이드 (I27 — 현재 `/friends` 또는 `/feed`로 이동, 위젯 가이드 없음)
 - [ ] "완료" 버튼 즉시 활성화 (프로덕트 요청)
@@ -78,6 +82,9 @@
 ## 3. 친구 요청 & 연결
 
 - [ ] 친구 요청 전송 → 수신자 목록에 표시
+- [ ] 친구 요청 payload에 `requester_choice` (friend / close_friend) 포함
+- [ ] 친구 요청 타입 UI가 friend/close_friend 선택기 표시 (`FRIEND_REQUEST_TYPE` 플래그, Ver.W)
+- [ ] 추천 차단 엔드포인트 (`POST /api/user/block-recommendation/`)가 해당 유저를 추천 피드에서 제거
 - [ ] ⚠️ 중복 친구 요청이 4xx 반환, 500 아님 (I2)
 - [ ] ⚠️ 존재하지 않는 요청 취소가 404 반환, 500 아님 (I3)
 - [ ] ⚠️ `isDefault=true` 친구 요청 경로 동작 (C14 — 현재 404)
@@ -95,10 +102,11 @@
 
 ### 목록 & 읽음 처리
 - [ ] `/notifications/`가 호출자의 알림만 반환
-- [ ] `ver_changed_at`보다 오래된 항목 숨김
+- [ ] `ver_changed_at`보다 오래된 항목 숨김 (버전 스왑 후 필터)
 - [ ] ⚠️ 다른 사용자의 임의 `ids`로 PATCH `/notifications/read/` 차단 (C1 — 현재 읽음 처리됨)
 - [ ] `/notifications/mark-all-read/`가 호출자에게만 영향
 - [ ] ⚠️ `message_en=NULL` 레거시 행이 목록 크래시시키지 않음 (C18)
+- [ ] FCM 푸시 tap-through: 각 알림 타입별로 올바른 앱 내 라우트로 이동
 
 ### 그룹핑 & 카운트
 - [ ] ⚠️ "X님이 N개의 메시지를..." 카운터가 10, 15, 20에서 정확 (C16 — 현재 9 이후 붕괴)
@@ -156,6 +164,14 @@
 - [ ] 알림 텍스트: 한/영 변형 매칭
 - [ ] ⚠️ 알림 `redirect_url`이 `/update?editor=<type>` 딥링크 (I15 — 현재 정적 `/check-in/`)
 
+### 체크인 구독 (Ver.W)
+- [ ] 친한친구 요청 수락 시 양쪽이 자동으로 체크인 구독자로 등록
+- [ ] `POST /api/user/friends/check-in-subscribe/`로 구독 토글
+- [ ] 구독자는 대상이 체크인 컴포넌트를 업데이트할 때 푸시 + 앱 내 알림 수신
+- [ ] 5분 배칭 알림: 5분 내 3번 업데이트 시 구독자는 집계된 알림 1개만 수신 (3개 아님)
+- [ ] 구독 해제가 한 번의 cron tick 내에 전달 중지
+- [ ] Ver.Q 유저: subscribe 엔드포인트가 403 반환 (✅ check_in/views.py:40-47 강제)
+
 ---
 
 ## 6. 채팅 시스템 — 1:1
@@ -197,6 +213,13 @@
 - [ ] 롱프레스 → 이모지 피커
 - [ ] ⚠️ 리액션 피커가 키보드/입력바/헤더에 가려지지 않음 (I54)
 - [ ] 메시지 아래 리액션 배지 표시
+
+### 컨텐츠 공유 → 채팅
+- [ ] 노트 상세에서 "채팅으로 공유" → 채팅 픽커 시트 오픈
+- [ ] 응답 상세에서 동일 플로우
+- [ ] 질문 상세에서 동일 플로우
+- [ ] 수신 측: 공유된 컨텐츠가 채팅에 임베디드 프리뷰 카드로 표시, 탭 → 상세 페이지
+- [ ] 공유 컨텐츠가 audience 존중: 수신자가 audience 아니면 임베드가 플레이스홀더 표시 (데이터 아님)
 
 ---
 
@@ -393,18 +416,123 @@
 
 ## 15. 버전 분기 (W vs Q)
 
-- [ ] Ver.Q는 `CHAT_TAB` false → 탭 숨김
+### Feature flag 매트릭스
+- [ ] `featureFlag.ts`의 플래그 매트릭스가 Ver.W / Ver.Q 제품 스펙과 일치
+- [ ] ⚠️ Ver.Q의 `CHECK_IN`, `PERSONA`, `QUESTION_RESPONSE_FEATURE`, `POST_VISIBILITY_DEFAULT_CLOSE_FRIEND`가 현재 FALSE지만 스펙은 TRUE (C31)
+- [ ] `FRIEND_LIST` vs `FRIEND_FEED` — Ver.Q의 "modified profile-list feed"가 어느 것인지 확인
+
+### 라우트 수준 가드
+- [ ] Ver.Q에서 `CHAT_TAB` false → 탭바에서 숨김
 - [ ] ⚠️ Ver.Q에 대해 채팅 라우트(`/chats/*`, `/users/:id/chat`) 403/리다이렉트 (C19 — 현재 접근 가능)
 - [ ] ⚠️ Ver.Q에 대해 `/discover`, `/update`, `/questions`, `/check-in/edit`, `/settings/daily-noti-setting` 403/리다이렉트 (C19)
-- [ ] `FRIEND_LIST` / `FRIEND_FEED` 플래그가 탭 내용 게이트
-- [ ] 백엔드 `views_q.QCurrentUserDetail`이 W 전용 필드 제외
-- [ ] 체크인 구독 엔드포인트가 `version_q` 사용자에게 403
-- [ ] 다른 버전 간 친구 요청 거부
-- [ ] 라우트 요소를 `<FeatureFlagGuard>`로 래핑하거나 `useRedirectGuard` 사용 (현재 미사용)
+- [ ] Ver.Q의 직접 URL 시도 → 리다이렉트 (`<FeatureFlagGuard>` 또는 `useRedirectGuard` 필요, 현재 미사용)
+- [ ] Ver.Q에서 Ver.W 전용 페이지로 가는 푸시 알림 딥링크 탭 → 우아하게 리다이렉트
+
+### 백엔드 강제
+- [ ] ⚠️ Ver.W 전용 백엔드 뷰 각각이 `current_ver == 'version_w'` 강제 — **현재는 `check_in/views.py:40-47`만** (C33)
+- [ ] 체크인 구독 엔드포인트가 Ver.Q 유저에 403 반환 ✅
+- [ ] 다른 버전 친구 요청 거부 (`account/serializers.py:687-690`) ✅
+- [ ] Ver.W 전용 엔드포인트가 Ver.Q 직접 curl에서 403 반환 확인: `/api/discover/`, `/api/playlist/feed/`, `/api/check_in/poke/` 등
+
+### API 엔드포인트 선택
+- [ ] ⚠️ 프론트 axios가 Ver.Q 유저에 `/api/q/…` 사용 (C32 — 현재 항상 `/api/` 사용)
+- [ ] Ver.Q에서 `note.reactions` 필드 응답에 부재 (`/api/q/notes/` 형태)
+- [ ] Ver.Q에서 `note.share_type` 필드 부재
+- [ ] TS 타입이 Ver.Q 변형을 가지거나, 공유 타입이 W 전용 필드를 optional로 표시
+
+### Ver.W 긍정 확인 (Ver.W에서 동작해야 함)
+- [ ] Shared Playlist 피드 (`GET /api/playlist/feed/`)가 친구 공유 트랙 렌더
+- [ ] 4개 탭 노출: Friends / Update / Share / Discover
+- [ ] 친구 카드의 핑 전송 UI
+- [ ] Poke/Ping 5개/일 제한
+- [ ] `/update`로 체크인 편집 (컴포넌트별 가시성, 12시간 아카이브)
+- [ ] Discover 피드 4개 카테고리: `mutual_friends`, `mutual_traits`, `anonymous`, `random`
+- [ ] Discover 음악 카드 노출
+- [ ] Mission Prompt Card + Profile Suggestion Card가 Discover에 노출
+- [ ] 노트/응답에 이모지 리액션 (좋아요만이 아님)
+- [ ] `like_reaction_user_sample` (좋아요+리액션 통합 샘플) 노출
+- [ ] 프로필 칩: 7개 카테고리 (music_entertainment, hobbies_activities, on_my_mind, as_a_friend, online_persona, favorite_platform, least_favorite_platform)
+- [ ] 커스텀 칩 제한: 카테고리당 최대 5개, 25자 이하
+- [ ] 칩 검색 (`GET /api/user/interests/search/`)
+- [ ] 칩 추천 (`GET /api/user/recommendations/interests/`)
+- [ ] 상대 프로필에 `mutual_interests`, `mutual_personas` 표시
+- [ ] 새 게시물 작성 시 기본 가시성 = `close_friends`
+- [ ] 위젯: 체크인 데이터가 네이티브 위젯에 동기화
+- [ ] 위젯: Spotify 크레덴셜 동기화
+- [ ] 위젯: 공유 플레이리스트 트랙 동기화
+- [ ] 위젯: 수동 새로고침 동작 (Slack 리포트 — "위젯 하나만 검정색" 재현 필요)
+- [ ] Share Tab (`/share`): TMI of the Day 이미지 필수 검증
+- [ ] Share Tab: `share_type` 선택기가 `regular`, `tmi_of_the_day`, `photo_of_the_day` 제공
+
+### Ver.Q 긍정 확인 (스펙상 동작해야 하나 현재 비활성화 — C31 참조)
+- [ ] Feed 탭(단일 탭 네비: Feed만) 노출
+- [ ] 노트 생성/조회 동작 (리액션/share_type 제외)
+- [ ] Q&A 응답 생성/조회 동작
+- [ ] 체크인 동작 (스펙상 — 현재 `CHECK_IN=false`로 차단)
+- [ ] 페르소나 필드 편집/프로필 표시 가능
+- [ ] 프로필 & 체크인 가시성 옵션 Ver.W와 동일
+- [ ] Ver.Q 유저에 대해 프론트가 실제로 `/api/q/notes/` 호출
+
+### Ver.Q 부정 확인 (노출/접근 금지)
+- [ ] Shared Playlist 탭 숨김; 직접 URL 차단
+- [ ] Poke/Ping UI 숨김; `POST /api/check_in/poke/` 403 반환
+- [ ] Share Tab 숨김; `/share` 라우트 차단
+- [ ] 위젯 통합 엔드포인트 403 반환
+- [ ] Discover 탭 숨김; `/discover` 차단
+- [ ] 이모지 리액션 UI 숨김 (좋아요만)
+- [ ] 리액션 카운트는 여전히 노출 (스펙상 `REACTION_COUNT` true)
 
 ---
 
-## 16. 인프라 & 프로덕션
+## 16. 버전 스왑 (`swap_versions` 관리 커맨드)
+
+⚠️ **C34: 이 커맨드는 감사되지 않았습니다. 다음 실행 전 검증 필요.**
+
+### 커맨드 실행
+- [ ] `python manage.py swap_versions`가 오류 없이 완료
+- [ ] Dry-run / 프리뷰 모드 존재 (또는 추가)
+- [ ] superuser 계정 스킵 (스왑 안 됨)
+- [ ] 비활성/소프트 삭제된 유저 스킵
+
+### 유저별 사후 조건
+- [ ] `current_ver`가 타깃 버전으로 변경
+- [ ] `ver_changed_at`이 `timezone.now()`로 설정 (스왑 후 non-null)
+- [ ] `user_group`이 버전 의미론에 따라 업데이트
+
+### 스왑 후 데이터 무결성
+- [ ] 친구 연결 보존
+- [ ] 친한친구 상태 보존 (friend로 리셋 안 됨)
+- [ ] 기존 노트/응답/체크인이 소유자에게 여전히 접근 가능
+- [ ] 기존 채팅방 + 메시지 보존
+- [ ] FCM 디바이스 토큰 보존
+
+### 스왑 후 클라이언트 측 효과
+- [ ] 다음 `/me/` 패치 시 클라이언트가 업데이트된 `myProfile` 수신 (stale 플래그 캐시 없음)
+- [ ] 탭바가 한 번의 프로필 새로고침 주기 내 업데이트 (기본 60초 폴링)
+- [ ] Feature 플래그 의존 UI (채팅 탭, discover 등)가 하드 리로드 없이 전환
+- [ ] `ver_changed_at` 이전 알림이 알림 목록에 더 이상 표시 안 됨
+- [ ] 기존 WebSocket 연결이 적절히 닫히거나 새 버전에 맞게 계속 동작
+
+### 스왑 후 리그레션
+- [ ] Ver.W → Ver.Q 스왑: 데이터 손실 없음, 크래시 없음
+- [ ] Ver.Q → Ver.W 스왑: 데이터 손실 없음, 크래시 없음
+- [ ] 이중 스왑 (W → Q → W): 유저가 올바른 플래그로 끝남, `ver_changed_at` 매번 업데이트
+
+---
+
+## 17. 크로스 버전 & 엣지 케이스
+
+- [ ] 크로스 버전 친구 요청이 명확한 토스트로 차단 (`account/serializers.py:687-690` 강제; UI가 오류 표시 확인)
+- [ ] 친구 요청 수락 후: 친한친구 업그레이드가 `update_past_posts` 플래그 존중 — 유저가 opt-in한 경우에만 과거 노트/응답 가시화
+- [ ] 체크인 컴포넌트가 12시간 후 자동 아카이브 → 유저가 그 컴포넌트를 재업데이트하면 가시성이 아카이브 전 값으로 복귀 (`only_me`에 고정 안 됨)
+- [ ] 동시 WS 채팅 안정성: 두 탭을 열고 양쪽에서 전송, 양쪽에서 수신 — 중복 없음, 드롭 없음
+- [ ] 중복 친구 요청 수락 (빠른 두 번 탭) → 멱등 (하나의 Connection, 하나의 알림)
+- [ ] 친구 해제 후 빠른 재친구 → 깨끗한 상태 (고아 알림 없음, 오래된 멤버의 부활한 채팅방 없음)
+- [ ] 전송 중 네트워크 오프라인 → 동작 큐잉 또는 명확한 오류 토스트 (조용한 드롭 없음)
+
+---
+
+## 18. 인프라 & 프로덕션
 
 ### Django 설정
 - [ ] ⚠️ 프로덕션에 `CORS_ALLOW_CREDENTIALS`, `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE`, `SAMESITE=None` 활성화 (C28)
@@ -474,7 +602,7 @@
 
 ---
 
-## 17. 프론트엔드 cross-cutting
+## 19. 프론트엔드 cross-cutting
 
 ### 라우팅
 - [ ] 데드 라우트 감사 및 제거 또는 복원: `/research-intro`, `/my/chats`, `/my/friends/list`, `/users/:username/friends/list`, `/friends/edit`, `/friends/:username/new-posts`, `/check-in/edit`, `/users/:username/:responseId/likes`, `/notes/:noteId/likes`, `/responses/:noteId/likes`, `/comments/:commentId/likes`
