@@ -1,5 +1,3 @@
-# WhoAmI Today — Current Errors & Issues
-
 Full-stack code audit produced on **2026-04-22** by systematic review of every Django app and every frontend route.
 File paths are relative to the respective project roots (`WhoamI-Today-backend/` or `WhoamI-Today-frontend/`).
 
@@ -25,9 +23,9 @@ Every entry carries two independent ratings:
 |---|---|
 | 🟢 Safe | C5, C13, C17, C18, C21, C26, I25, I44, I46, I50, M3, M9, M16, M29, plus parts of M1/M2 — **~14** |
 | 🟡 Draft, then review | C1, C2, C16, C23, C25, I2, I3, I11, I12, I13, I14, I15, I16, I17, I20, I24, I27, I29, I42, I43, I45, I47, I52, I54, M1, M2, M4, M5, M8, M10, M11, M12, M14, M17, M18, M19, M22, M25, M26, M32, M33, M34 — **~42** |
-| 🔴 Do not auto-fix | C3, C4, C6–C12, C14, C15, C19, C20, C22, C24, C27, C28, C29, C30, I1, I4, I5, I6, I7, I8, I9, I10, I18, I19, I21, I22, I23, I26, I28, I30, I31, I32, I33, I34, I35, I36, I37, I38, I39, I40, I41, I48, I49, I51, I53, I55, M6, M7, M13, M15, M20, M21, M23, M24, M27, M28, M30, M31 — **~63** |
+| 🔴 Do not auto-fix | C3, C4, C6–C12, C14, C15, C19, C20, C22, C24, C27, C28, C29, C30, **C31, C32, C33, C34**, I1, I4, I5, I6, I7, I8, I9, I10, I18, I19, I21, I22, I23, I26, I28, I30, I31, I32, I33, I34, I35, I36, I37, I38, I39, I40, I41, I48, I49, I51, I53, I55, M6, M7, M13, M15, M20, M21, M23, M24, M27, M28, M30, M31 — **~67** |
 
-Grand total: ~119 distinct findings.
+Grand total: ~123 distinct findings (34 critical including 4 new on version branching).
 
 ---
 
@@ -212,6 +210,30 @@ Grand total: ~119 distinct findings.
 - **Issue:** All three use `ports:` not `expose:`. No Redis password.
 - **Detection:** M — critical *if* EC2 security group is permissive; unknown without access to AWS console.
 - **Fix Confidence:** 🔴 Do not auto-fix — switching to `expose:` may break host-side tooling (backups, SSH psql). Verify first.
+
+### C31. Ver.Q feature flags OFF that the product spec says should be ON
+- **File:** `WhoamI-Today-frontend/src/constants/featureFlag.ts`
+- **Issue:** Per Ver.Q2 spec (user-provided), `CHECK_IN`, `PERSONA`, `QUESTION_RESPONSE_FEATURE`, `POST_VISIBILITY_DEFAULT_CLOSE_FRIEND` should all be TRUE for Ver.Q. Code sets all FALSE. `FRIEND_LIST` vs `FRIEND_FEED` also debatable per "modified profile-list feed" language in the spec. This is the *complement* of C19: C19 = Ver.Q can reach Ver.W features via URL; C31 = Ver.Q users *can't* reach features they're supposed to have.
+- **Detection:** M — depends on the provided spec being authoritative; code read is H.
+- **Fix Confidence:** 🔴 Do not auto-fix — product decision on the final flag matrix; also requires verifying backend Ver.Q endpoints actually serve these features and data shapes line up.
+
+### C32. Frontend never hits `/api/q/` endpoints — Ver.Q users receive Ver.W-shaped data
+- **Files:** `src/utils/apis/user.ts`, `note.ts`, `responses.ts`, and all other API modules.
+- **Issue:** Backend exposes `/api/q/user/`, `/api/q/notes/`, `/api/q/qna/` with simplified shapes (no reactions, no `share_type`). Frontend axios always hits `/api/`. A Ver.Q user — even one gated correctly — receives Ver.W response shapes.
+- **Detection:** H — grep confirms no `/api/q/` usage in frontend.
+- **Fix Confidence:** 🔴 Do not auto-fix — cross-cutting: need axios/API layer that chooses endpoint by `currentUser.current_ver`, plus TS type variants per version. Major refactor surface.
+
+### C33. Backend rarely enforces `current_ver` on endpoints
+- **Files:** Almost every `views.py`. Only two enforcement sites found: `adoorback/check_in/views.py:40-47` (subscribe gated `version_w`), `adoorback/account/serializers.py:687-690` (cross-version friend-request blocked).
+- **Issue:** Ver.Q user reaching a Ver.W view (via C19) or curl'ing gets the Ver.W response with no server-side version check. Permissions must be enforced on the server too.
+- **Detection:** H — grep over backend `views*.py` for `current_ver` / `version_w` / `version_q` comes up nearly empty.
+- **Fix Confidence:** 🔴 Do not auto-fix — architectural: add DRF permission class `IsVersion('version_w')` and apply per view. Risk of locking out Ver.W traffic if misconfigured.
+
+### C34. `swap_versions` management command not audited
+- **File:** Presumed `WhoamI-Today-backend/adoorback/account/management/commands/swap_versions.py` (per user's QA list; not read in this audit).
+- **Issue:** This command mutates `current_ver` on live users and sets `ver_changed_at`. Unverified whether: (a) `ver_changed_at` is set on every user, (b) notifications filter correctly after swap, (c) friend relationships survive, (d) posts/check-ins survive, (e) superuser is excluded, (f) cached feature flags update client-side. High-risk data migration.
+- **Detection:** L — flagged as "not audited", not confirmed bug. Blast radius means it should be inspected before next use.
+- **Fix Confidence:** 🔴 Do not auto-fix — must audit the command itself first. Running it is destructive; don't trial-run autonomously.
 
 ---
 
