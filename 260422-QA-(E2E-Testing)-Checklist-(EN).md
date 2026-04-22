@@ -8,7 +8,27 @@ Scenario-based E2E test plan for manual QA testers. Each scenario reads top-to-b
 - If you see a ⚠️ flag, check **CURRENT-ERRORS.md** for the known bug ID. That bug is still open; reproducing it is expected, not a regression.
 - **Priority:** 🔴 P0 (must work / smoke) · 🟠 P1 (core feature) · 🟡 P2 (polish)
 
-**Test account setup:** Prepare 3 accounts per version: `A` (main tester), `B` (friend of A), `C` (stranger). For chat/group tests have 4+ accounts handy.
+## Ver.W vs Ver.Q — dual-run test plan
+
+WhoAmI Today ships two product versions in parallel. **Every scenario must be tested once on a Ver.W account and once on a Ver.Q account** unless marked otherwise.
+
+Each scenario has **two Run-status lines** — one for Ver.W, one for Ver.Q. Mark each independently:
+- ☐ **Pending** — haven't attempted yet on this version
+- ☐ **PASS** — behaved as expected
+- ☐ **FAIL** — regression or new bug (file it)
+- ☐ **N/A** — scenario doesn't apply to this version per spec (e.g. chat on Ver.Q, playlist on Ver.Q, check-in on Ver.Q per current code)
+
+**Version applicability guide:**
+- **Shared (both versions):** Smoke (S1–S4), J1 Signup, J3 Friends, J6 Notifications, J7 Settings, J9 Edge cases.
+- **Ver.W-only per spec:** J2.2–J2.11 check-in + ping, J4.2–J4.6 note share-types, J4.10 share-to-chat, J5 chat, J7.3 chips, J9.3 two-tab chat. Mark Ver.Q as **N/A**.
+- **Ver.Q-only:** J8 entirely. Mark Ver.W as **N/A**.
+- **Both per spec, but currently broken on Ver.Q (see C31):** J2 check-in/ping, J4.7 response, others flagged inline. Expected PASS on Ver.W, expected FAIL on Ver.Q until C31 fixed. Log Ver.Q run as FAIL with reference to C31.
+
+**Test account setup (per version):**
+- Ver.W accounts: `A_W` (main), `B_W` (friend), `C_W` (stranger).
+- Ver.Q accounts: `A_Q`, `B_Q`, `C_Q`.
+- For chat/group tests have 4+ accounts per version.
+- Admin: access to `swap_versions` management command for J8.8.
 
 ---
 
@@ -17,7 +37,8 @@ Scenario-based E2E test plan for manual QA testers. Each scenario reads top-to-b
 If ANY of these fail, stop testing and file a blocker.
 
 ### S1. App loads
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 - [ ] Open the web URL / launch the app.
 - [ ] Sign in screen renders within 3 s.
@@ -25,7 +46,8 @@ If ANY of these fail, stop testing and file a blocker.
 - **Priority:** 🔴 P0
 
 ### S2. Sign in works
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 - [ ] Enter A's email + password.
 - [ ] Tap Sign in.
@@ -33,14 +55,16 @@ If ANY of these fail, stop testing and file a blocker.
 - **Priority:** 🔴 P0
 
 ### S3. Main feed renders
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 - [ ] From the main tab, scroll down and up.
 - **Pass when:** At least one content card visible (check-in / note / question). No spinner stuck. No error toast.
 - **Priority:** 🔴 P0
 
 ### S4. Sign out works
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 - [ ] Go to Settings → Sign out.
 - **Pass when:** Lands back on sign-in screen. Revisiting `/feed` redirects to sign-in.
@@ -51,7 +75,8 @@ If ANY of these fail, stop testing and file a blocker.
 ## J1. First-time user (new account, onboarding)
 
 ### J1.1 Sign up with new email
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 **Preconditions:** Fresh email address, not previously registered.
 1. Tap "Sign up" on the sign-in screen.
@@ -67,7 +92,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🔴 P0
 
 ### J1.2 Email verification
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Open the verification email, tap the link.
 2. Return to the app.
@@ -75,7 +101,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J1.3 First-login password reset
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 **Preconditions:** A staff-created account where `has_changed_pw = false`.
 1. Sign in with the temporary password.
@@ -84,7 +111,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J1.4 Profile setup
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Fill in bio, pronouns, signature, interests.
 2. Save.
@@ -92,14 +120,16 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J1.5 Widget guide
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 **Expected:** After profile save, user is taken to a widget-installation guide.
 **⚠️ I27:** No widget-guide page exists — user currently drops into the feed directly. Known gap.
 **Priority:** 🟡 P2
 
 ### J1.6 First landing
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 **Pass when:** Main tab shows feed; notification badge shows 0; no error toast.
 **Priority:** 🔴 P0
@@ -109,7 +139,8 @@ If ANY of these fail, stop testing and file a blocker.
 ## J2. Daily loop — returning Ver.W user
 
 ### J2.1 Open app + session resume
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Close the app / tab.
 2. Re-open after 1 min.
@@ -117,7 +148,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🔴 P0
 
 ### J2.2 Update social battery
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Tap your own check-in card (home).
 2. Tap the battery quadrant.
@@ -127,7 +159,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🔴 P0
 
 ### J2.3 Update mood (multi-emoji)
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. From check-in, tap mood quadrant.
 2. Select 3 emoji.
@@ -137,7 +170,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J2.4 Update thought
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Tap thought quadrant.
 2. Type up to 100 characters.
@@ -147,7 +181,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J2.5 Change component visibility (per component)
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. On each quadrant (battery, mood, thought, song), tap the visibility icon.
 2. Cycle through: public, friends, close_friends, only_me.
@@ -157,7 +192,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🔴 P0
 
 ### J2.6 Auto-archive after 12 h
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Set all check-in components now.
 2. Wait 12 h (or ask eng to force-archive).
@@ -166,7 +202,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J2.7 Send a ping (from friend's card)
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Browse to friend B's friend-feed card.
 2. Tap ping on the mood quadrant (or any quadrant).
@@ -176,7 +213,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🔴 P0
 
 ### J2.8 Un-ping
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. From the same friend card, tap the already-pinged button.
 2. Confirm "Un-ping?" dialog.
@@ -185,7 +223,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J2.9 Daily ping limit
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Send 5 pings in one day to various friends.
 2. Attempt a 6th.
@@ -193,14 +232,16 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟡 P2
 
 ### J2.10 Browse friends feed (Ver.W)
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Open Friends tab.
 **Pass when:** See 4 sub-tabs (Friends / Update / Share / Discover for Ver.W). Each renders content; scroll is smooth; no duplicates.
 **Priority:** 🔴 P0
 
 ### J2.11 React to a friend's note
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. From feed, tap a note.
 2. Long-press or tap the reaction icon.
@@ -210,14 +251,16 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J2.12 Like a note
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Tap the heart on a note.
 **Pass when:** Heart fills, count increments; tapping again unlikes.
 **Priority:** 🔴 P0
 
 ### J2.13 Comment on a note
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Tap "comment" on a note.
 2. Type text (optionally `@friend` to tag).
@@ -232,7 +275,8 @@ If ANY of these fail, stop testing and file a blocker.
 ## J3. Social graph
 
 ### J3.1 Find a user
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. From Friends tab, tap search.
 2. Type a username.
@@ -241,7 +285,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J3.2 Send friend request (as friend)
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. From target user's profile, tap "Add friend".
 2. Confirm "friend" (not close_friend).
@@ -249,7 +294,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🔴 P0
 
 ### J3.3 Send friend request (as close_friend)
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Same as J3.2 but pick "close_friend" in the selector.
 **Pass when:** Target can see that you're requesting close_friend status.
@@ -257,7 +303,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J3.4 Accept a friend request
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Log in as target user (B).
 2. Open notifications.
@@ -267,7 +314,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🔴 P0
 
 ### J3.5 Accept as close_friend
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. On accept, choose "close_friend".
 **Pass when:** Connection shows close_friend level; if opted in, past posts become visible to the new close_friend.
@@ -275,7 +323,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J3.6 Upgrade existing friend to close friend
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. From friend's profile, tap "Upgrade to close friend".
 2. Toggle "Show my past posts" per preference.
@@ -283,14 +332,16 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J3.7 Unfriend
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. From friend's profile, tap menu → "Unfriend" → confirm.
 **Pass when:** Both sides lose the friend relationship; chat room hides; their notifications about you are cleaned up.
 **Priority:** 🟠 P1
 
 ### J3.8 Block (report) a user
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. From their profile, tap menu → Report → Block.
 **Pass when:** That user's posts, comments, and reactions disappear from your feed. You disappear from theirs.
@@ -298,14 +349,16 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🔴 P0
 
 ### J3.9 Cross-version friend request (blocked)
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. As a Ver.W user, try to friend a Ver.Q user.
 **Pass when:** Request is rejected with a clear toast "can't request across versions" (or similar).
 **Priority:** 🟠 P1
 
 ### J3.10 Rapid duplicate request (idempotency)
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Tap "Add friend" twice in quick succession.
 **Pass when:** Single request is created; no 500 error.
@@ -317,7 +370,8 @@ If ANY of these fail, stop testing and file a blocker.
 ## J4. Posting & sharing
 
 ### J4.1 Create a text-only note
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. From the share tab / + button, start a new note.
 2. Type text.
@@ -327,7 +381,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🔴 P0
 
 ### J4.2 Create an image-only note
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Start new note.
 2. Attach image; leave text empty.
@@ -337,7 +392,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J4.3 Create Photo of the Day
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Start new note of type "Photo of the Day".
 2. Attach image.
@@ -346,7 +402,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J4.4 Complete a Mission note
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. From the Mission prompt card, start the mission.
 2. Post.
@@ -355,7 +412,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J4.5 TMI of the Day
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Start a TMI note; image is required.
 2. Post.
@@ -363,7 +421,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟡 P2
 
 ### J4.6 Default visibility = close_friends (Ver.W)
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Start a new note.
 **Pass when:** Visibility selector is pre-set to "close_friends".
@@ -371,7 +430,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J4.7 Answer today's question
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. From the Q&A section, tap the daily question.
 2. Type an answer.
@@ -382,7 +442,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J4.8 Edit a note
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. From your note, tap menu → Edit.
 2. Change content.
@@ -392,14 +453,16 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟡 P2
 
 ### J4.9 Delete a note
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. From your note, tap menu → Delete.
 **Pass when:** Note disappears; comments/likes on it no longer show.
 **Priority:** 🟡 P2
 
 ### J4.10 Share a note to a chat
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. From a note detail, tap "share to chat".
 2. Pick a friend / group.
@@ -412,7 +475,8 @@ If ANY of these fail, stop testing and file a blocker.
 ## J5. Chat
 
 ### J5.1 1-on-1 chat with friend
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. From friend's profile, tap chat icon.
 2. Send "hello".
@@ -420,7 +484,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🔴 P0
 
 ### J5.2 Emoji picker
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. In chat, tap the emoji icon in the input.
 2. Browse categories; pick one.
@@ -428,7 +493,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J5.3 Send image in chat
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Tap image icon.
 2. Pick an image < 5 MB.
@@ -438,14 +504,16 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J5.4 Reply to a message
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Swipe right on an incoming message.
 **Pass when:** Reply bar appears in input with quoted preview; sending attaches the preview.
 **Priority:** 🟠 P1
 
 ### J5.5 React to a message
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Long-press or right-click a message.
 **Pass when:** Emoji picker appears, clamped inside viewport (doesn't hide behind input bar or header); picking an emoji adds the reaction immediately for both users.
@@ -453,7 +521,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J5.6 Unread badge
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Keep chat open as A; have B send 3 messages.
 2. Have A leave chat without opening again.
@@ -462,14 +531,16 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🔴 P0
 
 ### J5.7 Typing indicator
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Have B start typing.
 **Pass when:** A sees "B is typing…" within 2 s; it clears within 3 s of last keystroke or on message arrival.
 **Priority:** 🟡 P2
 
 ### J5.8 Chat request to a non-friend
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. From C's (stranger) profile, tap "Chat" button.
 **Pass when:** Button flips to "Requested". C sees an incoming chat request.
@@ -478,7 +549,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J5.9 Create group chat
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. From chat list, tap + → New Group Chat.
 2. Select 2+ friends (UI requires total 3+ including you).
@@ -488,7 +560,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🔴 P0
 
 ### J5.10 Send in group chat
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Send text / emoji / image to group.
 **Pass when:** Others see your username above the message (left-aligned); you see yours right-aligned.
@@ -496,7 +569,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J5.11 Group admin: rename / add / leave
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Tap pencil → rename → Enter.
 2. Tap member drawer → Add member → pick non-member.
@@ -506,7 +580,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J5.12 Chat search
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. From chat list, tap search icon.
 2. Type a keyword.
@@ -515,7 +590,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J5.13 Direct-URL eavesdrop attempt
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 **Preconditions:** You know two user IDs of a chat you're not part of.
 1. Construct `wss://.../ws/chat/<other_user_id>/?token=<your_valid_jwt>`
@@ -528,7 +604,8 @@ If ANY of these fail, stop testing and file a blocker.
 ## J6. Notifications
 
 ### J6.1 Receive a like notification
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Have B like one of A's notes.
 2. Check A's notification list + push.
@@ -536,21 +613,24 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🔴 P0
 
 ### J6.2 Receive a reaction notification
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Have B react with emoji to A's note.
 **Pass when:** Notification shows emoji actor; tap opens note with reaction highlighted.
 **Priority:** 🟠 P1
 
 ### J6.3 Multi-actor grouping
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Have B, C, D all like A's note in quick succession.
 **Pass when:** One notification: "B, C, and 1 other friend liked your note".
 **Priority:** 🟠 P1
 
 ### J6.4 Chat message notification
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Have B send A a text + image in chat.
 **Pass when:** A's push shows "B sent you a message"; tapping push opens the 1-on-1 chat.
@@ -558,7 +638,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🔴 P0
 
 ### J6.5 Multi-message counter ≥10
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Have B send A 10 messages rapidly without A opening the chat.
 **Pass when:** Notification updates correctly to "B sent you 10 messages".
@@ -567,7 +648,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J6.6 Ping notification routing
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. B pings A on "mood".
 **Pass when:** Push text reads "B pinged you to share your mood"; tap lands on mood-specific editor.
@@ -575,7 +657,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J6.7 Mark all as read
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Open notifications with some unread.
 2. Tap "Mark all as read".
@@ -584,14 +667,16 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🔴 P0
 
 ### J6.8 Notifications hidden before version swap
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. If user recently went through a version swap, open notifications.
 **Pass when:** Only notifications newer than `ver_changed_at` appear.
 **Priority:** 🟠 P1
 
 ### J6.9 Delete user tag crash
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. In a comment, type "hi @!" and submit.
 **Pass when:** Comment either posts normally or shows a clean validation error.
@@ -603,7 +688,8 @@ If ANY of these fail, stop testing and file a blocker.
 ## J7. Settings & account
 
 ### J7.1 Edit profile fields
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Go to Settings → Profile.
 2. Change bio, pronouns, signature, interests, persona.
@@ -612,7 +698,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🔴 P0
 
 ### J7.2 Privacy toggles
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. For each privacy flag (interests, persona, pronouns, bio), toggle "friends only".
 2. View your profile as a non-friend.
@@ -620,7 +707,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J7.3 Profile chips (Ver.W)
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Open chip editor; browse 7 categories.
 2. Add 5 custom chips in one category (each ≤ 25 chars).
@@ -629,7 +717,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J7.4 Change language
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Settings → Language → Korean.
 **Pass when:** UI strings flip to Korean; re-opening the app keeps the preference.
@@ -637,7 +726,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J7.5 Reset password (authed)
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Settings → Reset password.
 2. Enter old + new.
@@ -645,7 +735,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J7.6 Delete account
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Settings → Delete account → confirm.
 **Pass when:** Session ends; attempt to sign in with same email fails. Username should be available for re-registration (with the same email — see ⚠️).
@@ -653,7 +744,8 @@ If ANY of these fail, stop testing and file a blocker.
 **Priority:** 🟠 P1
 
 ### J7.7 Sign out
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Settings → Sign out.
 **Pass when:** Lands on sign-in screen; re-accessing any feed URL redirects to sign-in.
@@ -666,13 +758,15 @@ If ANY of these fail, stop testing and file a blocker.
 Run these specifically on a Ver.Q account (use the test-account labeled Ver.Q).
 
 ### J8.1 Ver.Q main tab = Feed (single)
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 **Pass when:** Only Feed tab visible in bottom bar. No Friends, Update, Share, Discover sub-tabs.
 **Priority:** 🔴 P0
 
 ### J8.2 Ver.Q notes look simplified
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. View a note on Ver.Q.
 **Pass when:** No reaction icons; no "share_type" labels.
@@ -680,7 +774,8 @@ Run these specifically on a Ver.Q account (use the test-account labeled Ver.Q).
 **Priority:** 🟠 P1
 
 ### J8.3 Ver.Q check-in flow
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Try to open the check-in editor on Ver.Q.
 **Pass when per spec:** Works identically to Ver.W.
@@ -688,7 +783,8 @@ Run these specifically on a Ver.Q account (use the test-account labeled Ver.Q).
 **Priority:** 🔴 P0
 
 ### J8.4 Ver.Q Q&A
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Try to answer a daily question on Ver.Q.
 **Pass when per spec:** Response flow works.
@@ -696,14 +792,16 @@ Run these specifically on a Ver.Q account (use the test-account labeled Ver.Q).
 **Priority:** 🔴 P0
 
 ### J8.5 Ver.Q persona
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 **Pass when per spec:** Persona editable in profile.
 **⚠️ C31:** Currently `PERSONA=false`.
 **Priority:** 🟠 P1
 
 ### J8.6 Ver.Q should NOT see these (negative tests)
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 - [ ] Shared Playlist tab
 - [ ] Poke / Ping UI
@@ -716,7 +814,8 @@ Run these specifically on a Ver.Q account (use the test-account labeled Ver.Q).
 **⚠️ C19:** Direct-URL attempts on Ver.Q currently still render Ver.W pages. Try `/discover` on a Ver.Q account — it should 403 / redirect but currently loads.
 
 ### J8.7 Ver.Q direct-URL bypass attempts
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 **Preconditions:** Signed in as Ver.Q user.
 1. Manually navigate to each of: `/chats`, `/discover`, `/update`, `/questions`, `/check-in/edit`, `/settings/daily-noti-setting`.
@@ -725,7 +824,8 @@ Run these specifically on a Ver.Q account (use the test-account labeled Ver.Q).
 **Priority:** 🔴 P0
 
 ### J8.8 Version swap (admin)
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 **Preconditions:** Admin access; run `swap_versions` management command on a test user.
 1. Before: note the user's version, ver_changed_at, feature flags, friends, posts.
@@ -740,21 +840,24 @@ Run these specifically on a Ver.Q account (use the test-account labeled Ver.Q).
 ## J9. Edge cases & regression hotspots
 
 ### J9.1 Network drop mid-send
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Start sending a chat message; toggle airplane mode before it sends.
 **Pass when:** App shows an error toast or retries; message isn't silently dropped.
 **Priority:** 🟠 P1
 
 ### J9.2 Background / foreground
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Open chat; background the app for 60 s; foreground.
 **Pass when:** WebSocket reconnects automatically; missed messages appear.
 **Priority:** 🟠 P1
 
 ### J9.3 Two-tab conflict
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Open chat in two tabs (same user, same chat).
 2. Send from tab A.
@@ -763,7 +866,8 @@ Run these specifically on a Ver.Q account (use the test-account labeled Ver.Q).
 **Priority:** 🟠 P1
 
 ### J9.4 Locale switch mid-session
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Post a note in English.
 2. Change language to Korean.
@@ -772,7 +876,8 @@ Run these specifically on a Ver.Q account (use the test-account labeled Ver.Q).
 **Priority:** 🟡 P2
 
 ### J9.5 12-hour auto-archive → re-update
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Let a component auto-archive.
 2. Edit that component.
@@ -780,7 +885,8 @@ Run these specifically on a Ver.Q account (use the test-account labeled Ver.Q).
 **Priority:** 🟠 P1
 
 ### J9.6 Close-friend upgrade past-posts
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 1. Upgrade a friend to close-friend WITH "show past posts".
 2. Log in as that friend; browse your profile posts.
@@ -791,7 +897,8 @@ Run these specifically on a Ver.Q account (use the test-account labeled Ver.Q).
 **Priority:** 🟠 P1
 
 ### J9.7 Blocked-user profile lookup
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 **Preconditions:** A has blocked B (UserReport).
 1. As B, open A's profile URL directly.
@@ -800,7 +907,8 @@ Run these specifically on a Ver.Q account (use the test-account labeled Ver.Q).
 **Priority:** 🔴 P0
 
 ### J9.8 Slack-reported bugs (regression set)
-- [ ] **Run status:** ☐ Pending · ☐ PASS · ☐ FAIL · Build: ____
+- [ ] **Ver.W:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
+- [ ] **Ver.Q:** ☐ Pending · ☐ PASS · ☐ FAIL · ☐ N/A · Build: ____
 
 Re-verify each of these after significant releases:
 - [ ] Mission posting requires text (⚠️ I11) — try image-only
